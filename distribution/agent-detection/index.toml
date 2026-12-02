@@ -69,6 +69,10 @@ id = "muse"
 path = "muse.toml"
 
 [[agents]]
+id = "octoscode"
+path = "octoscode.toml"
+
+[[agents]]
 id = "opencode"
 path = "opencode.toml"
 

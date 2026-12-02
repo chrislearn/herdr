@@ -89,6 +89,36 @@ fn write_local_codex(content: &str) {
 }
 
 #[test]
+fn octoscode_classifies_live_decision_controls_in_both_locales() {
+    with_manifest_dirs("octoscode-decision-controls", || {
+        for screen in [
+            " state ? Waiting (Waiting on you — Ctrl+R/Alt+A answer · Ctrl+C interrupt)",
+            " 状态 ? 等待中 (等待你的确认 — Ctrl+R/Alt+A 应答 · Ctrl+C 中断)",
+            " ⚠ Parked on you for 1m — Ctrl+R/Alt+A answer · Ctrl+C interrupt",
+            " ⚠ 已等待你 1m — Ctrl+R/Alt+A 应答 · Ctrl+C 中断",
+            "approval gated | default | Approval | y once | s session | n deny | d diff",
+            "审批 | y 本次 | s 本会话 | n 拒绝 | d 差异",
+        ] {
+            let result = explain(Agent::Octoscode, screen);
+            assert_eq!(result.state, AgentState::Blocked, "{screen}");
+            assert!(result.visible_blocker, "{screen}");
+        }
+        for screen in [
+            "state · Working\nEsc interrupt",
+            "Previous output: Waiting on you to name the file.\nstate · Working\nEsc interrupt",
+            "A note on Ctrl+R/Alt+A answer\nstate ◜ Working (Esc interrupt | /stop to close)",
+            "上次输出：等待你的确认 — Ctrl+R/Alt+A 应答\n状态 ◜ 运行中 (Esc 中断)",
+            "状态 ◜ 运行中 (Esc 中断)",
+            "Approval | y once | s session | n deny\nprevious reply\nnew turn\nstate ◜ Working (Esc interrupt)",
+        ] {
+            let result = explain(Agent::Octoscode, screen);
+            assert_eq!(result.state, AgentState::Working, "{screen}");
+            assert!(!result.visible_blocker, "{screen}");
+        }
+    });
+}
+
+#[test]
 fn known_agent_no_match_defaults_to_idle_fallback() {
     with_manifest_dirs("no-match", || {
         write_local_codex(&local_manifest("working", "active-marker"));

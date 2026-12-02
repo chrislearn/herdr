@@ -1,20 +1,22 @@
 id = "octoscode"
-version = "2026.08.23.1"
+version = "2026.12.02.1"
 min_engine_version = 1
-updated_at = "2026-08-23T00:00:00Z"
+updated_at = "2026-12-02T00:00:00Z"
 aliases = ["octos-tui"]
 
 [[rules]]
 id = "approval_blocked"
 state = "blocked"
 priority = 1100
-region = "whole_recent"
+region = "bottom_non_empty_lines(3)"
 visible_blocker = true
 any = [
-  { contains = ["Approval | y once | s session | n deny"] },
-  { contains = ["Waiting on you"] },
-  { contains = ["Ctrl+R/Alt+A answer"] },
-  { contains = ["审批 | y 本次 | s 本会话"] },
+  { line_regex = ['^\s*state\s+\?\s+Waiting\b'] },
+  { line_regex = ['^\s*状态\s+\?\s+等待中(?:\s|$)'] },
+  { line_regex = ['^\s*⚠ Parked on you for .+ — Ctrl\+R/Alt\+A answer'] },
+  { line_regex = ['^\s*⚠ 已等待你 .+ — Ctrl\+R/Alt\+A 应答'] },
+  { line_regex = ['(?:^|\|)\s*Approval \| y once \| s session \| n deny(?:\s|$)'] },
+  { line_regex = ['(?:^|\|)\s*审批 \| y 本次 \| s 本会话(?:\s|$)'] },
 ]
 
 [[rules]]
@@ -26,6 +28,7 @@ visible_working = true
 any = [
   { line_regex = ['state\s*[·,]\s*Working'] },
   { contains = ["Esc interrupt"] },
+  { contains = ["Esc 中断"] },
 ]
 
 [[rules]]
